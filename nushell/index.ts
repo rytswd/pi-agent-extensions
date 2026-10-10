@@ -7,22 +7,28 @@
  * `$XDG_CONFIG_HOME/nushell/pi.nu` is sourced before every script if it exists.
  */
 
-import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { accessSync, constants, existsSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
 import { createBashTool } from "@mariozechner/pi-coding-agent";
 import { EVENTS } from "../permission-gate/types.ts";
 import { analyzeNu } from "./gate.ts";
 
 export default function (pi: ExtensionAPI) {
-	let nu: string;
-	try {
-		nu = execFileSync("which", ["nu"], { encoding: "utf8" }).trim();
-	} catch {
-		return;
-	}
+	// pi checks shellPath with access(2), so a bare name would never be found.
+	const nu = (process.env.PATH ?? "")
+		.split(delimiter)
+		.map((dir) => join(dir, "nu"))
+		.find((p) => {
+			try {
+				accessSync(p, constants.X_OK);
+				return true;
+			} catch {
+				return false;
+			}
+		});
+	if (!nu) return;
 	// session_start: every extension's listeners exist by then, whatever the load order.
 	pi.on("session_start", () => { pi.events.emit(EVENTS.analyzer, analyzeNu(nu)); });
 
