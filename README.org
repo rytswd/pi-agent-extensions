@@ -507,7 +507,7 @@ Tab/←→ navigate • ↑↓ select • Enter confirm • Esc cancel
 echo '{"source":"ci","text":"build green"}' | nc -U "$PI_INBOX"
 #+end_src
 
-Producers: [[https://github.com/Mic92/mics-skills/tree/main/queue][queue]] reports detached tasks finishing, the =python= extension exposes =notify()=.
+Producers: the =python= extension exposes =notify()=.
 
 #+html:</details>
 
